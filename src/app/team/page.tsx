@@ -1,16 +1,10 @@
-'use client';
+
 import Header from '@/components/layout/header';
 import Footer from '@/components/layout/footer';
 import TeamMemberCard from '@/components/team-member-card';
-import { useCollection, useFirestore, useMemoFirebase, FirebaseClientProvider } from '@/firebase';
-import { collection } from 'firebase/firestore';
-import type { TeamMember } from '@/lib/types';
+import { TEAM_MEMBERS } from '@/lib/data';
 
-
-function TeamPageContent() {
-  const firestore = useFirestore();
-  const teamMembersRef = useMemoFirebase(() => collection(firestore, 'team_members'), [firestore]);
-  const { data: teamMembers, isLoading, error } = useCollection<TeamMember>(teamMembersRef);
+export default function TeamPage() {
 
   return (
     <div className="flex flex-col min-h-screen bg-background">
@@ -24,11 +18,8 @@ function TeamPageContent() {
             </p>
           </div>
 
-          {isLoading && <p className="text-center">Loading team members...</p>}
-          {error && <p className="text-center text-destructive">Could not load team members.</p>}
-
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-            {teamMembers?.map(member => (
+            {TEAM_MEMBERS.map(member => (
               <TeamMemberCard key={member.id} member={member} />
             ))}
           </div>
@@ -37,12 +28,4 @@ function TeamPageContent() {
       <Footer />
     </div>
   );
-}
-
-export default function TeamPage() {
-  return (
-    <FirebaseClientProvider>
-      <TeamPageContent />
-    </FirebaseClientProvider>
-  )
 }

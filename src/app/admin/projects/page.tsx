@@ -6,8 +6,6 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { MoreHorizontal, PlusCircle } from "lucide-react";
 import Image from "next/image";
-import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection } from 'firebase/firestore';
 import { Project } from '@/lib/types';
 import {
   AlertDialog,
@@ -19,16 +17,12 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
-import { deleteDocumentNonBlocking } from '@/firebase/non-blocking-updates';
-import { doc } from 'firebase/firestore';
 import { ProjectForm } from '@/components/admin/project-form';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { PROJECTS } from '@/lib/data';
 
 export default function AdminProjectsPage() {
-  const firestore = useFirestore();
-  const projectsRef = useMemoFirebase(() => collection(firestore, 'projects'), [firestore]);
-  const { data: projects, isLoading, error } = useCollection<Project>(projectsRef);
-
+  const [projects, setProjects] = useState<Project[]>(PROJECTS);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [deleteAlertOpen, setDeleteAlertOpen] = useState(false);
@@ -51,8 +45,8 @@ export default function AdminProjectsPage() {
 
   const handleDelete = () => {
     if (projectToDelete) {
-      const projectDocRef = doc(firestore, 'projects', projectToDelete.id);
-      deleteDocumentNonBlocking(projectDocRef);
+      // This would be a call to delete from the database
+      setProjects(projects.filter(p => p.id !== projectToDelete.id));
       setDeleteAlertOpen(false);
       setProjectToDelete(null);
     }
@@ -84,9 +78,6 @@ export default function AdminProjectsPage() {
           </div>
         </CardHeader>
         <CardContent>
-          {isLoading && <p>Loading projects...</p>}
-          {error && <p className="text-destructive">Error loading projects: {error.message}</p>}
-          {!isLoading && !error && (
           <Table>
             <TableHeader>
               <TableRow>
@@ -99,7 +90,7 @@ export default function AdminProjectsPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {projects?.map((project) => (
+              {projects.map((project) => (
                 <TableRow key={project.id}>
                   <TableCell className="hidden sm:table-cell">
                     <Image
@@ -131,7 +122,6 @@ export default function AdminProjectsPage() {
               ))}
             </TableBody>
           </Table>
-          )}
         </CardContent>
       </Card>
       <AlertDialog open={deleteAlertOpen} onOpenChange={setDeleteAlertOpen}>

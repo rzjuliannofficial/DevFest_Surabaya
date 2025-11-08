@@ -1,16 +1,10 @@
-'use client';
+
 import Header from '@/components/layout/header';
 import Footer from '@/components/layout/footer';
 import ProjectCard from '@/components/project-card';
-import { useCollection, useFirestore, useMemoFirebase, FirebaseClientProvider } from '@/firebase';
-import { collection } from 'firebase/firestore';
-import type { Project } from '@/lib/types';
+import { PROJECTS } from '@/lib/data';
 
-function ProjectsPageContent() {
-  const firestore = useFirestore();
-  const projectsRef = useMemoFirebase(() => collection(firestore, 'projects'), [firestore]);
-  const { data: projects, isLoading, error } = useCollection<Project>(projectsRef);
-
+export default function ProjectsPage() {
   return (
     <div className="flex flex-col min-h-screen bg-background">
       <Header />
@@ -23,11 +17,8 @@ function ProjectsPageContent() {
             </p>
           </div>
 
-          {isLoading && <p className="text-center">Loading projects...</p>}
-          {error && <p className="text-center text-destructive">Could not load projects.</p>}
-
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {projects?.map(project => (
+            {PROJECTS.map(project => (
               <ProjectCard key={project.id} project={project} />
             ))}
           </div>
@@ -36,12 +27,4 @@ function ProjectsPageContent() {
       <Footer />
     </div>
   );
-}
-
-export default function ProjectsPage() {
-  return (
-    <FirebaseClientProvider>
-      <ProjectsPageContent />
-    </FirebaseClientProvider>
-  )
 }

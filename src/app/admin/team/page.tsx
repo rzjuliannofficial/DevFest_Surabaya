@@ -5,16 +5,9 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { MoreHorizontal, PlusCircle } from "lucide-react";
 import Image from "next/image";
-import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection } from 'firebase/firestore';
-import type { TeamMember } from '@/lib/types';
-
+import { TEAM_MEMBERS } from "@/lib/data";
 
 export default function AdminTeamPage() {
-  const firestore = useFirestore();
-  const teamMembersRef = useMemoFirebase(() => collection(firestore, 'team_members'), [firestore]);
-  const { data: teamMembers, isLoading, error } = useCollection<TeamMember>(teamMembersRef);
-
   return (
     <Card>
       <CardHeader>
@@ -29,8 +22,6 @@ export default function AdminTeamPage() {
         </div>
       </CardHeader>
       <CardContent>
-        {isLoading && <p>Loading team members...</p>}
-        {error && <p className="text-destructive">Error: {error.message}</p>}
         <Table>
           <TableHeader>
             <TableRow>
@@ -44,7 +35,7 @@ export default function AdminTeamPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {teamMembers?.map((member) => (
+            {TEAM_MEMBERS.map((member) => (
               <TableRow key={member.id}>
                 <TableCell className="hidden sm:table-cell">
                   <Image

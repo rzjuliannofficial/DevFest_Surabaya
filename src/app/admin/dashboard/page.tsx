@@ -1,39 +1,26 @@
 'use client';
 import StatCard from "@/components/admin/stat-card";
 import { FolderKanban, Users, GalleryHorizontal } from "lucide-react";
-import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection } from 'firebase/firestore';
-import type { Project, TeamMember, GalleryItem } from '@/lib/types';
+import { PROJECTS, TEAM_MEMBERS, GALLERY_ITEMS } from "@/lib/data";
 
 export default function DashboardPage() {
-    const firestore = useFirestore();
-    
-    const projectsRef = useMemoFirebase(() => collection(firestore, 'projects'), [firestore]);
-    const { data: projects } = useCollection<Project>(projectsRef);
-
-    const teamMembersRef = useMemoFirebase(() => collection(firestore, 'team_members'), [firestore]);
-    const { data: teamMembers } = useCollection<TeamMember>(teamMembersRef);
-
-    const galleryItemsRef = useMemoFirebase(() => collection(firestore, 'gallery_items'), [firestore]);
-    const { data: galleryItems } = useCollection<GalleryItem>(galleryItemsRef);
-
     return (
         <div>
             <h1 className="text-3xl font-bold font-headline mb-8">Dashboard</h1>
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                 <StatCard 
                     title="Total Projects"
-                    value={projects?.length ?? 0}
+                    value={PROJECTS.length}
                     icon={FolderKanban}
                 />
                 <StatCard 
                     title="Team Members"
-                    value={teamMembers?.length ?? 0}
+                    value={TEAM_MEMBERS.length}
                     icon={Users}
                 />
                 <StatCard 
                     title="Gallery Items"
-                    value={galleryItems?.length ?? 0}
+                    value={GALLERY_ITEMS.length}
                     icon={GalleryHorizontal}
                 />
             </div>

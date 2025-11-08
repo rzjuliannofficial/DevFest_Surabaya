@@ -1,3 +1,4 @@
+
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -8,9 +9,6 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Project } from '@/lib/types';
-import { useFirestore } from '@/firebase';
-import { doc } from 'firebase/firestore';
-import { setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 const formSchema = z.object({
@@ -28,8 +26,6 @@ interface ProjectFormProps {
 }
 
 export function ProjectForm({ project, onSuccess }: ProjectFormProps) {
-  const firestore = useFirestore();
-
   const defaultValues: Partial<ProjectFormValues> = project
     ? {
         title: project.title,
@@ -45,23 +41,9 @@ export function ProjectForm({ project, onSuccess }: ProjectFormProps) {
   });
 
   const onSubmit = (values: ProjectFormValues) => {
-    const id = project?.id || doc(collection(firestore, 'projects')).id;
-    const projectRef = doc(firestore, 'projects', id);
-    
-    const newProjectData: Omit<Project, 'id' | 'image'> = {
-        title: values.title,
-        description: values.description,
-        link: values.link,
-        tags: values.tags,
-    }
-
-    const dataToSave = {
-        ...newProjectData,
-        id,
-        image: project?.image || PlaceHolderImages.find(p => p.id.startsWith('project')) || PlaceHolderImages[1]
-    }
-
-    setDocumentNonBlocking(projectRef, dataToSave, { merge: true });
+    // This is where you would handle form submission, e.g., to a database.
+    // For now, we'll just log the values.
+    console.log('Form submitted:', values);
 
     onSuccess?.();
   };

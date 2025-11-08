@@ -1,6 +1,5 @@
 import { SidebarProvider, Sidebar, SidebarInset } from '@/components/ui/sidebar';
 import AdminSidebar from '@/components/layout/admin-sidebar';
-import { FirebaseClientProvider } from '@/firebase/client-provider';
 
 export default function AdminLayout({
   children,
@@ -8,7 +7,6 @@ export default function AdminLayout({
   children: React.ReactNode;
 }) {
   return (
-    <FirebaseClientProvider>
       <SidebarProvider>
         <Sidebar collapsible="icon" side="left" variant='sidebar' defaultOpen={true}>
             <AdminSidebar />
@@ -19,6 +17,5 @@ export default function AdminLayout({
             </div>
         </SidebarInset>
       </SidebarProvider>
-    </FirebaseClientProvider>
   );
 }
