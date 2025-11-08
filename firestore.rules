@@ -1,0 +1,92 @@
+/**
+ * @file Firestore Security Rules for Applied Informatics Lab Profile.
+ *
+ * Core Philosophy:
+ * This ruleset prioritizes security by enforcing role-based access control for admins and public read-only access for most collections. Write access is restricted to admins to prevent unauthorized data modification.
+ *
+ * Data Structure:
+ * - /projects/{projectId}: Stores project information. Could include a denormalized 'members' map for authorization independence, but currently assumes admin-only writes.
+ * - /team_members/{teamMemberId}: Stores team member profiles. Publicly readable.
+ * - /gallery_items/{galleryItemId}: Stores gallery items. Publicly readable.
+ * - /roles_admin/{userId}: Presence of a document grants admin privileges to the specified user.
+ *
+ * Key Security Decisions:
+ * - Public read access for /team_members and /gallery_items.
+ * - Admin-only write access for /projects, /team_members, and /gallery_items.
+ * - Admin status is determined by the existence of a document in /roles_admin/{userId}.
+ * - No user listing is allowed for the /roles_admin collection to prevent unauthorized enumeration of admins.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Controls access to project documents.
+     * @path /projects/{projectId}
+     * @allow (get, list): Allows any user to read project details.
+     * @allow (create, update, delete): Allows only admin users to modify project details.
+     * @deny (create, update, delete): Denies non-admin users from modifying project details.
+     * @principle Enforces admin-only writes for project data.
+     */
+    match /projects/{projectId} {
+      allow get, list: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    /**
+     * @description Controls access to team member profiles.
+     * @path /team_members/{teamMemberId}
+     * @allow (get, list): Allows any user to read team member profiles.
+     * @allow (create, update, delete): Allows only admin users to modify team member profiles.
+     * @deny (create, update, delete): Denies non-admin users from modifying team member profiles.
+     * @principle Enforces admin-only writes for team member data.
+     */
+    match /team_members/{teamMemberId} {
+      allow get, list: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    /**
+     * @description Controls access to gallery items.
+     * @path /gallery_items/{galleryItemId}
+     * @allow (get, list): Allows any user to read gallery items.
+     * @allow (create, update, delete): Allows only admin users to modify gallery items.
+     * @deny (create, update, delete): Denies non-admin users from modifying gallery items.
+     * @principle Enforces admin-only writes for gallery item data.
+     */
+    match /gallery_items/{galleryItemId} {
+      allow get, list: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    /**
+     * @description Grants admin privileges based on the existence of a document.
+     * @path /roles_admin/{userId}
+     * @allow create: Allows anyone to create their admin privileges.
+     * @allow get: Allows only the owner to get the data.
+     * @allow delete: Allows only the owner to delete the document.
+     * @deny list: Prevents listing admin documents to protect user privacy and prevent enumeration.
+     * @deny update: Admin role updates are not supported. Admin status can only be granted or revoked.
+     * @principle Uses existence over content for admin role management.
+     */
+    match /roles_admin/{userId} {
+      allow get: if isSignedIn() && isOwner(userId);
+      allow list: if false;
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if false;
+      allow delete: if isSignedIn() && isOwner(userId);
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+    }
+  }
+}

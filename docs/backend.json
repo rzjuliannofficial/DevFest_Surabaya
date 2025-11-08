@@ -1,0 +1,202 @@
+{
+  "entities": {
+    "Project": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Project",
+      "type": "object",
+      "description": "Represents a laboratory project.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the project."
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the project."
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed description of the project."
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "URL of the project's image.",
+          "format": "uri"
+        },
+        "repositoryUrl": {
+          "type": "string",
+          "description": "URL of the project's repository.",
+          "format": "uri"
+        },
+        "demoUrl": {
+          "type": "string",
+          "description": "URL of the project's live demo.",
+          "format": "uri"
+        },
+        "teamMemberIds": {
+          "type": "array",
+          "description": "References to TeamMembers. (Relationship: TeamMember N:N Project)",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "description",
+        "imageUrl"
+      ]
+    },
+    "TeamMember": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "TeamMember",
+      "type": "object",
+      "description": "Represents a member of the laboratory team.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the team member."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the team member."
+        },
+        "expertise": {
+          "type": "string",
+          "description": "Area of expertise of the team member."
+        },
+        "role": {
+          "type": "string",
+          "description": "Role of the team member in the lab."
+        },
+        "contactEmail": {
+          "type": "string",
+          "description": "Contact email address of the team member.",
+          "format": "email"
+        },
+        "profilePictureUrl": {
+          "type": "string",
+          "description": "URL of the team member's profile picture.",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "expertise",
+        "role"
+      ]
+    },
+    "GalleryItem": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "GalleryItem",
+      "type": "object",
+      "description": "Represents an item in the lab activity gallery.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the gallery item."
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "URL of the image in the gallery.",
+          "format": "uri"
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the gallery item."
+        },
+        "videoUrl": {
+          "type": "string",
+          "description": "URL of the video in the gallery, if applicable.",
+          "format": "uri"
+        },
+        "dateUploaded": {
+          "type": "string",
+          "description": "The date and time the item was uploaded.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "imageUrl"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/projects/{projectId}",
+        "definition": {
+          "entityName": "Project",
+          "schema": {
+            "$ref": "#/backend/entities/Project"
+          },
+          "description": "Stores project information. Could include denormalized 'members' map for authorization independence.",
+          "params": [
+            {
+              "name": "projectId",
+              "description": "Unique identifier for the project."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/team_members/{teamMemberId}",
+        "definition": {
+          "entityName": "TeamMember",
+          "schema": {
+            "$ref": "#/backend/entities/TeamMember"
+          },
+          "description": "Stores team member profiles.",
+          "params": [
+            {
+              "name": "teamMemberId",
+              "description": "Unique identifier for the team member."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/gallery_items/{galleryItemId}",
+        "definition": {
+          "entityName": "GalleryItem",
+          "schema": {
+            "$ref": "#/backend/entities/GalleryItem"
+          },
+          "description": "Stores gallery item information.",
+          "params": [
+            {
+              "name": "galleryItemId",
+              "description": "Unique identifier for the gallery item."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roles_admin/{userId}",
+        "definition": {
+          "entityName": "adminRole",
+          "schema": {
+            "$ref": "#/backend/entities/adminRole"
+          },
+          "description": "Documents in this collection indicate admin privileges based on their mere existence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "User ID of the administrator."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to support the Applied Informatics Lab Profile web application, focusing on showcasing projects, team members, and lab activities, along with an admin interface for content management.  The primary goal is to ensure secure and scalable data access, adhering to the principle of Authorization Independence. This is achieved by using structural segregation, path-based ownership for private admin data and denormalizing team member data with projects.\n\n1.  **Projects:** Stored in the `/projects` collection.  The `teamMemberIds` array within each project document facilitates linking to team members.  To enable Authorization Independence, a membership map (`members`) could be added to the project document to indicate admin roles (if applicable).\n2.  **Team Members:** Reside in the `/team_members` collection, allowing for easy listing and individual access.\n3.  **Gallery Items:** The `/gallery_items` collection stores information about lab activities, with each document containing image or video URLs and descriptions.\n4.  **Admin Roles:** Admin users are managed in a dedicated `/roles_admin/{userId}` collection using **Existence over Content**. This allows simply checking for the existence of a document to verify admin status.\n\n**Authorization Independence (CRITICAL):**\n*   To avoid `get()` calls in security rules, the `projects` collection *could* include a denormalized `members` map (e.g., `members: {uid1: "
+  }
+}
