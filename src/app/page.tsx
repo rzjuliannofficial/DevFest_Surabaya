@@ -1,15 +1,27 @@
+'use client';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-import { projects, teamMembers, galleryItems } from '@/lib/data';
 import Header from '@/components/layout/header';
 import Footer from '@/components/layout/footer';
 import ProjectCard from '@/components/project-card';
 import TeamMemberCard from '@/components/team-member-card';
+import { useCollection, useFirestore, useMemoFirebase, FirebaseClientProvider } from '@/firebase';
+import { collection } from 'firebase/firestore';
+import type { Project, TeamMember, GalleryItem } from '@/lib/types';
 
-export default function Home() {
+function HomePageContent() {
   const heroImage = PlaceHolderImages.find(img => img.id === 'hero');
+
+  const firestore = useFirestore();
+  const projectsRef = useMemoFirebase(() => collection(firestore, 'projects'), [firestore]);
+  const teamMembersRef = useMemoFirebase(() => collection(firestore, 'team_members'), [firestore]);
+  const galleryItemsRef = useMemoFirebase(() => collection(firestore, 'gallery_items'), [firestore]);
+
+  const { data: projects } = useCollection<Project>(projectsRef);
+  const { data: teamMembers } = useCollection<TeamMember>(teamMembersRef);
+  const { data: galleryItems } = useCollection<GalleryItem>(galleryItemsRef);
 
   return (
     <div className="flex flex-col min-h-screen bg-background">
@@ -47,7 +59,7 @@ export default function Home() {
           <div className="container">
             <h2 className="text-3xl font-headline font-bold text-center mb-12">Featured Projects</h2>
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {projects.slice(0, 3).map(project => (
+              {projects?.slice(0, 3).map(project => (
                 <ProjectCard key={project.id} project={project} />
               ))}
             </div>
@@ -64,7 +76,7 @@ export default function Home() {
           <div className="container">
             <h2 className="text-3xl font-headline font-bold text-center mb-12">Meet Our Team</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-              {teamMembers.slice(0, 4).map(member => (
+              {teamMembers?.slice(0, 4).map(member => (
                 <TeamMemberCard key={member.id} member={member} />
               ))}
             </div>
@@ -81,7 +93,7 @@ export default function Home() {
           <div className="container">
             <h2 className="text-3xl font-headline font-bold text-center mb-12">Lab Life</h2>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-              {galleryItems.slice(0, 6).map(item => (
+              {galleryItems?.slice(0, 6).map(item => (
                 <div key={item.id} className="relative aspect-video rounded-lg overflow-hidden group">
                   <Image src={item.image.imageUrl} alt={item.title} fill className="object-cover transition-transform duration-300 group-hover:scale-105" data-ai-hint={item.image.imageHint} />
                   <div className="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors"></div>
@@ -101,4 +113,12 @@ export default function Home() {
       <Footer />
     </div>
   );
+}
+
+export default function Home() {
+  return (
+    <FirebaseClientProvider>
+      <HomePageContent />
+    </FirebaseClientProvider>
+  )
 }

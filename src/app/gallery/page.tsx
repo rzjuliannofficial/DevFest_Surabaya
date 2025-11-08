@@ -1,10 +1,18 @@
+'use client';
 import Image from 'next/image';
 import Header from '@/components/layout/header';
 import Footer from '@/components/layout/footer';
-import { galleryItems } from '@/lib/data';
 import { Card, CardContent } from '@/components/ui/card';
+import { useCollection, useFirestore, useMemoFirebase, FirebaseClientProvider } from '@/firebase';
+import { collection } from 'firebase/firestore';
+import type { GalleryItem } from '@/lib/types';
 
-export default function GalleryPage() {
+
+function GalleryPageContent() {
+  const firestore = useFirestore();
+  const galleryItemsRef = useMemoFirebase(() => collection(firestore, 'gallery_items'), [firestore]);
+  const { data: galleryItems, isLoading, error } = useCollection<GalleryItem>(galleryItemsRef);
+
   return (
     <div className="flex flex-col min-h-screen bg-background">
       <Header />
@@ -17,8 +25,11 @@ export default function GalleryPage() {
             </p>
           </div>
 
+          {isLoading && <p className="text-center">Loading gallery...</p>}
+          {error && <p className="text-center text-destructive">Could not load gallery.</p>}
+
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {galleryItems.map(item => (
+            {galleryItems?.map(item => (
               <Card key={item.id} className="overflow-hidden group">
                 <CardContent className="p-0">
                   <div className="relative aspect-video">
@@ -45,4 +56,13 @@ export default function GalleryPage() {
       <Footer />
     </div>
   );
+}
+
+
+export default function GalleryPage() {
+  return (
+    <FirebaseClientProvider>
+      <GalleryPageContent />
+    </FirebaseClientProvider>
+  )
 }

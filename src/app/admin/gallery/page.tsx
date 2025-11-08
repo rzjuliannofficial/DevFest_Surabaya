@@ -1,12 +1,19 @@
+'use client';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { galleryItems } from "@/lib/data";
 import { MoreHorizontal, PlusCircle } from "lucide-react";
 import Image from "next/image";
+import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import { collection } from 'firebase/firestore';
+import type { GalleryItem } from '@/lib/types';
 
 export default function AdminGalleryPage() {
+  const firestore = useFirestore();
+  const galleryItemsRef = useMemoFirebase(() => collection(firestore, 'gallery_items'), [firestore]);
+  const { data: galleryItems, isLoading, error } = useCollection<GalleryItem>(galleryItemsRef);
+
   return (
     <Card>
       <CardHeader>
@@ -21,6 +28,8 @@ export default function AdminGalleryPage() {
         </div>
       </CardHeader>
       <CardContent>
+        {isLoading && <p>Loading gallery...</p>}
+        {error && <p className="text-destructive">Error: {error.message}</p>}
         <Table>
           <TableHeader>
             <TableRow>
@@ -33,7 +42,7 @@ export default function AdminGalleryPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {galleryItems.map((item) => (
+            {galleryItems?.map((item) => (
               <TableRow key={item.id}>
                 <TableCell className="hidden sm:table-cell">
                   <Image
